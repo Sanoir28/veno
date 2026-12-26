@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meu perfil — VENO</title>
+  <link rel="stylesheet" href="css/veno.css">
+</head>
+<body data-section="perfil">
+
+<main class="container perfil" id="perfil"></main>
+
+<script src="js/veno.js"></script>
+<script src="js/perfil-dados.js"></script>
+<script>
+(function () {
+  var V = window.VENO, P = V.Perfil, raiz = document.getElementById("perfil");
+  var LAPIS = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.6 2.6a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L7.2 16.6l-4.4 1.2a.6.6 0 0 1-.7-.7l1.2-4.4z"/></svg>';
+
+  function render() {
+    var u = V.Store.get();
+    if (!u) { P.deslogado(raiz, "seu perfil"); return; }
+    var avs = P.avaliacoes(), cs = P.comentarios();
+    raiz.innerHTML =
+      '<section class="perfil-id" aria-label="Informações do perfil">' +
+        '<div class="perfil-foto-wrap"><div class="perfil-foto">' + V.avatarConteudo(u) + '</div></div>' +
+        '<div><div class="perfil-nome"><h1>' + V.esc(u.nome) + '</h1></div>' +
+          '<p class="perfil-sub">Membro do VENO desde novembro de 2026</p>' +
+          '<div class="perfil-stats"><span><b>' + avs.length + '</b>avaliações</span><span><b id="n-coment">' + cs.length + '</b>comentários</span></div>' +
+          '<div class="perfil-acoes"><button type="button" class="btn btn-verde btn-com-ico" data-acao="editar-perfil">' + LAPIS + 'Editar perfil</button>' +
+          '<button type="button" class="btn btn-branco" data-sair>Sair da conta</button></div></div>' +
+      '</section>' +
+      '<section class="perfil-sec" aria-labelledby="t-aval"><div class="section-head"><h2 class="section-title" id="t-aval">Minhas avaliações</h2><a class="btn btn-branco" href="avaliacoes.html">Ver mais</a></div>' +
+        '<div class="aval-grid">' + avs.slice(0, 5).map(P.cardAvaliacao).join("") + '</div></section>' +
+      '<section class="perfil-sec" aria-labelledby="t-com"><div class="section-head"><h2 class="section-title" id="t-com">Meus comentários</h2><a class="btn btn-branco" href="comentarios.html">Ver mais</a></div>' +
+        '<div class="meus-coments" id="coments">' + cs.slice(0, 3).map(P.cardComentario).join("") + '</div></section>';
+  }
+
+  render();
+  document.addEventListener("veno:login", render);
+  document.addEventListener("veno:perfil", render);
+  document.addEventListener("veno:logout", render);
+  // Ao excluir, o próximo comentário ocupa o lugar (sempre 3 visíveis enquanto houver)
+  document.addEventListener("veno:comentario-excluido", function () {
+    var cs = P.comentarios(), box = document.getElementById("coments"), n = document.getElementById("n-coment");
+    if (n) n.textContent = cs.length;
+    if (!box) return;
+    var vistos = Array.prototype.map.call(box.querySelectorAll("[data-excluir]"), function (b) { return +b.getAttribute("data-excluir"); });
+    var prox = cs.filter(function (c) { return vistos.indexOf(c.id) === -1; })[0];
+    if (prox && vistos.length < 3) {
+      var tmp = document.createElement("div"); tmp.innerHTML = P.cardComentario(prox);
+      var novo = tmp.firstChild; novo.classList.add("novo"); box.appendChild(novo);
+    }
+    if (!cs.length) box.innerHTML = '<div class="vazio"><p>Você ainda não comentou em nenhuma publicação.</p></div>';
+  });
+  raiz.addEventListener("click", function (e) {
+    if (e.target.closest("[data-sair]")) { V.acao("sair"); location.href = "index.html?vs=" + V.Estado.paraURL(); }
+  });
+})();
+</script>
+</body>
+</html>

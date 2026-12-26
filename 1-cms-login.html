@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acesso editorial — VENO CMS</title>
+  <link rel="stylesheet" href="css/veno.css">
+</head>
+<body data-cms>
+
+<main class="cms-login">
+  <section class="cms-login-form">
+    <div class="cms-login-caixa">
+      <img class="logo" src="assets/svg/veno-logo-verde.svg" alt="VENO">
+      <h1>Acesso editorial</h1>
+      <p class="sub">Área restrita à equipe de redação do portal.</p>
+
+      <div class="cms-card">
+        <form class="cms-form" id="form-cms" novalidate>
+          <label>Usuário ou e-mail
+            <input type="text" name="usuario" placeholder="Digite seu usuário" autocomplete="username">
+          </label>
+          <div class="senha">
+            <span class="rotulo-senha">Senha</span>
+            <div class="campo-olho">
+              <input type="password" name="senha" placeholder="Digite sua senha" aria-label="Senha" autocomplete="current-password">
+              <button type="button" class="olho" aria-label="Mostrar senha" title="Mostrar senha">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C3.8 7.9 7.5 5 12 5s8.2 2.9 9.5 7c-1.3 4.1-5 7-9.5 7s-8.2-2.9-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <a href="#" class="esqueci">Esqueci minha senha</a>
+          </div>
+          <label class="lembrar"><input type="checkbox" name="lembrar"> Manter conectado neste computador</label>
+          <p class="erro-form erro-reservado" role="alert"></p>
+          <button type="submit" class="btn btn-verde btn-bloco">Entrar no painel</button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <aside class="cms-login-arte" aria-hidden="true">
+    <div class="frase"><b>Bem-vindo de volta à redação.</b><span>Artigos que aproximam o público do audiovisual brasileiro começam aqui.</span></div>
+  </aside>
+</main>
+
+<script src="js/veno.js"></script>
+<script>
+(function () {
+  var V = window.VENO, f = document.getElementById("form-cms");
+  var olho = f.querySelector(".olho"), senha = f.senha;
+  var OLHO = olho.innerHTML;
+  var OLHO_FECHADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c4.5 0 8.2 2.9 9.5 7a10.8 10.8 0 0 1-2.6 4.2M6.6 6.6A10.8 10.8 0 0 0 2.5 12c1.3 4.1 5 7 9.5 7a9.9 9.9 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  olho.addEventListener("click", function () {
+    var ver = senha.type === "password";
+    senha.type = ver ? "text" : "password";
+    olho.innerHTML = ver ? OLHO_FECHADO : OLHO;
+    olho.setAttribute("aria-label", ver ? "Ocultar senha" : "Mostrar senha");
+  });
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var erro = f.querySelector(".erro-form"), u = f.usuario.value.trim();
+    if (!u) return V.erroCampo(f, f.usuario, "Informe seu usuário ou e-mail.");
+    if (!senha.value) return V.erroCampo(f, senha, "Informe sua senha.");
+    // Login simulado: qualquer usuário/senha entra. O nome vira o autor das publicações.
+    var nome = u.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    V.Estado.setExtra("cms", { nome: nome });
+    location.href = "1-cms-publicacoes.html";
+  });
+})();
+</script>
+</body>
+</html>

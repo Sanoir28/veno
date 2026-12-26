@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meus comentários — VENO</title>
+  <link rel="stylesheet" href="css/veno.css">
+</head>
+<body data-section="perfil">
+
+<main class="container perfil" id="pagina"></main>
+
+<script src="js/veno.js"></script>
+<script src="js/perfil-dados.js"></script>
+<script>
+(function () {
+  var V = window.VENO, P = V.Perfil, raiz = document.getElementById("pagina");
+  function render() {
+    var O = P.outro(P.slugAtual());     // ?u=... → comentários de outro usuário (público)
+    if (!O && !V.Store.get()) { P.deslogado(raiz, "seus comentários"); return; }
+    var lista = O ? O.comentarios() : P.comentarios();
+    var cards = lista.map(function (c) { return P.cardComentario(c, O ? O.slug : false); }); var ini = 8, passo = 6;
+    var fim = O ? "Você chegou ao fim dos comentários de " + O.curto + "." : "Você chegou ao fim dos seus comentários.";
+    document.title = (O ? "Comentários de " + O.curto : "Meus comentários") + " — VENO";
+    raiz.innerHTML =
+      '<a class="voltar" href="' + (O ? 'usuario.html?u=' + O.slug : 'perfil.html') + '">← Voltar ao perfil' + (O ? ' de ' + O.curto : '') + '</a>' +
+      '<header class="arquivo-topo"><h1>' + (O ? 'Comentários de ' + O.curto : 'Meus comentários') + '</h1></header>' +
+      '<div class="meus-coments" id="feed"></div>' +
+      '<div class="ver-mais-area" id="mais"><button type="button" class="btn btn-verde">Ver mais</button><p class="fim" hidden>' + fim + '</p></div>';
+    var feed = document.getElementById("feed");
+    feed.innerHTML = cards.slice(0, ini).join("");
+    V.verMais(document.getElementById("mais"), feed, P.lotes(cards, ini, passo));
+  }
+  render();
+  document.addEventListener("veno:login", render);
+  document.addEventListener("veno:logout", render);
+})();
+</script>
+</body>
+</html>

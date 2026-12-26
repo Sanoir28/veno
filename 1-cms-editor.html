@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova publicação — VENO CMS</title>
+  <link rel="stylesheet" href="css/veno.css">
+</head>
+<body data-cms>
+
+<header class="cms-topo">
+  <div class="esq">
+    <a class="voltar-cms" href="1-cms-publicacoes.html" aria-label="Voltar às publicações" title="Voltar às publicações">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+    </a>
+    <img class="logo" src="assets/svg/veno-logo-amarelo.svg" alt="VENO">
+    <span class="painel">Painel do redator</span>
+  </div>
+  <div class="status" id="status" aria-live="polite"><i></i><span>Novo rascunho</span></div>
+  <div class="dir">
+    <span class="ava" id="ava" title="">LR</span>
+    <span class="sep-v"></span>
+    <button type="button" class="btn-ghost" id="btn-salvar">Salvar rascunho</button>
+    <button type="button" class="btn-ghost" id="btn-preview">Pré-visualizar</button>
+    <button type="button" class="btn btn-amarelo" id="btn-publicar">Publicar</button>
+  </div>
+</header>
+
+<main class="cms-editor">
+  <!-- ESCRITA -->
+  <section class="cms-escrita" aria-label="Área de edição">
+    <div class="cms-escrita-inner">
+      <label class="capa-upload" id="capa" tabindex="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+        <b>Adicionar imagem de capa (16:9)</b>
+        <small>Clique para escolher uma imagem do computador</small>
+        <input type="file" accept="image/*" hidden id="capa-arquivo">
+      </label>
+      <input class="credito-input" id="credito" type="text" placeholder="Crédito da imagem (ex.: Foto: Divulgação / Distribuidora)">
+
+      <textarea class="campo-titulo" id="titulo" rows="1" placeholder="Título da publicação"></textarea>
+      <textarea class="campo-linha" id="linha" rows="1" placeholder="Linha fina: um resumo de uma ou duas frases"></textarea>
+
+      <div class="barra-formato" role="toolbar" aria-label="Formatação">
+        <button type="button" data-cmd="bold" title="Negrito (Ctrl+B)" aria-label="Negrito"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="Itálico (Ctrl+I)" aria-label="Itálico"><i>I</i></button>
+        <span class="sep-f"></span>
+        <button type="button" data-cmd="link" title="Inserir link" aria-label="Inserir link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></button>
+        <button type="button" data-cmd="citacao" title="Citação em destaque" aria-label="Citação em destaque"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 18v-5c0-4 2-7 6-8l1 2c-2 .8-3 2.4-3 4h3v7zm9 0v-5c0-4 2-7 6-8l1 2c-2 .8-3 2.4-3 4h3v7z"/></svg></button>
+        <span class="sep-f"></span>
+        <button type="button" data-cmd="imagem" title="Inserir imagem no texto" aria-label="Inserir imagem no texto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
+        <button type="button" data-cmd="video" title="Inserir vídeo do YouTube" aria-label="Inserir vídeo do YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13c0 .8.9 1.3 1.6.8l9.5-6.5c.6-.4.6-1.2 0-1.6L9.6 4.7C8.9 4.2 8 4.7 8 5.5z"/></svg></button>
+        <input type="file" accept="image/*" hidden id="img-arquivo">
+      </div>
+
+      <div class="corpo-editor" id="corpo" contenteditable="true" data-placeholder="Comece a escrever sua publicação aqui…" aria-label="Corpo do texto" role="textbox" aria-multiline="true"></div>
+    </div>
+  </section>
+
+  <!-- CONFIGURAÇÕES -->
+  <aside class="cms-config" aria-label="Configurações da publicação">
+    <div class="cms-config-inner">
+      <h2>Configurações</h2>
+
+      <div class="cfg-bloco">
+        <span class="cfg-rot">Tipo de conteúdo</span>
+        <div class="tipo-opcoes">
+          <label class="tipo-op"><input type="radio" name="tipo" value="critica" checked><span class="tag critica"><span>Crítica</span></span><span class="desc">Análise com nota e ficha técnica</span></label>
+          <label class="tipo-op"><input type="radio" name="tipo" value="lista"><span class="tag lista"><span>Lista</span></span><span class="desc">Curadoria de várias obras</span></label>
+          <label class="tipo-op"><input type="radio" name="tipo" value="noticia"><span class="tag noticia"><span>Notícia</span></span><span class="desc">Jornalismo e novidades do setor</span></label>
+        </div>
+      </div>
+
+      <div class="cfg-bloco" id="bloco-formato">
+        <span class="cfg-rot">Formato da obra</span>
+        <div class="segmentos" role="radiogroup">
+          <label><input type="radio" name="formato" value="Filme" checked>Filme</label>
+          <label><input type="radio" name="formato" value="Série">Série</label>
+          <label><input type="radio" name="formato" value="Doc">Documentário</label>
+        </div>
+      </div>
+
+      <!-- MÓDULO CRÍTICA -->
+      <div class="modulo" id="mod-critica">
+        <div class="modulo-topo"><i></i>Módulo de crítica</div>
+        <div class="cfg-bloco">
+          <span class="cfg-rot">Nota da crítica</span>
+          <div class="nota-cms"><div id="nota-copos"></div><span class="valor" id="nota-valor">0</span></div>
+        </div>
+        <div class="cfg-bloco"><span class="cfg-rot">Ficha técnica</span>
+          <div style="display:grid;gap:10px">
+            <input class="cfg-input" id="obra" type="text" placeholder="Título da obra (ex.: O Agente Secreto)">
+            <div class="dupla">
+              <input class="cfg-input" id="ano" type="text" inputmode="numeric" placeholder="Ano">
+              <input class="cfg-input" id="duracao" type="text" placeholder="Duração (min)">
+            </div>
+            <input class="cfg-input" id="direcao" type="text" placeholder="Direção (ex.: Kleber Mendonça Filho)">
+            <input class="cfg-input" id="roteiro" type="text" placeholder="Roteiro">
+            <input class="cfg-input" id="elenco" type="text" placeholder="Elenco principal, separado por vírgulas">
+          </div>
+        </div>
+        <div class="cfg-bloco"><span class="cfg-rot">Gêneros</span><div class="generos-escolha" id="generos"></div></div>
+      </div>
+
+      <!-- MÓDULO LISTA -->
+      <div class="modulo" id="mod-lista" hidden>
+        <div class="modulo-topo"><i></i>Módulo de lista</div>
+        <div class="cfg-bloco">
+          <span class="cfg-rot">Obras da lista</span>
+          <input class="cfg-input" id="obra-lista" type="text" placeholder="Digite uma obra e aperte Enter">
+          <p class="cfg-dica">Obras que já têm crítica no VENO ganham o link “Ver crítica” automaticamente.</p>
+          <div class="chips-edit" id="obras-lista"></div>
+        </div>
+      </div>
+
+      <!-- MÓDULO NOTÍCIA -->
+      <div class="modulo" id="mod-noticia" hidden>
+        <div class="modulo-topo"><i></i>Módulo de notícia</div>
+        <div class="cfg-bloco">
+          <span class="cfg-rot">Fontes</span>
+          <textarea class="cfg-textarea" id="fontes" placeholder="Ex.: Assessoria de imprensa da distribuidora, Festival de Cannes"></textarea>
+        </div>
+      </div>
+
+      <div class="cfg-bloco">
+        <span class="cfg-rot">Tags de pesquisa</span>
+        <input class="cfg-input" id="tag-input" type="text" placeholder="Digite uma tag e aperte Enter">
+        <div class="chips-edit" id="tags"></div>
+      </div>
+
+    </div>
+  </aside>
+</main>
+
+<script src="js/veno.js"></script>
+<script src="js/cms-dados.js"></script>
+<script>
+(function () {
+  var V = window.VENO, $ = function (id) { return document.getElementById(id); };
+  var GENEROS = ["Ação","Aventura","Animação","Biografia","Comédia","Crime","Drama","Esporte","Família","Fantasia","Faroeste","Ficção científica","Guerra","Histórico","Musical","Mistério","Policial","Político","Religioso","Romance","Sátira","Suspense","Terror"];
+  var COM_CRITICA = ["Ainda Estou Aqui","Retratos Fantasmas","Cangaço Novo","O Último Azul","Pedágio","Os Outros","Marte Um","Bacurau","Central do Brasil","Sintonia","Que Horas Ela Volta?","Aquarius","Justiça","Cidade de Deus","Edifício Master","Divino Amor","Medida Provisória","Irmandade","Carandiru","Elena","O Som ao Redor","Tatuagem"];
+  function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
+  // Redator logado no CMS
+  var cms = V.Estado.extra("cms") || { nome: "Lucas Ramos" };
+  $("ava").textContent = cms.nome.split(/\s+/).map(function (p) { return p[0]; }).slice(0, 2).join("").toUpperCase();
+  $("ava").title = cms.nome;
+
+  /* ---------- Estado da edição: alterações pendentes e salvamento explícito ---------- */
+  function hora() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+  var carregando = true, sujo = false, salvoAs = "", publicado = false, pendente = false;
+  function status(txt, classe) { var st = $("status"); st.className = "status" + (classe ? " " + classe : ""); st.querySelector("span").textContent = txt; }
+  function mostraStatus() {
+    if (publicado) {
+      if (sujo) status("Publicado · alterações não publicadas (não salvas)", "pendente");
+      else if (pendente) status("Publicado · alterações não publicadas (salvas às " + salvoAs + ")", "pendente");
+      else status("Publicado em " + item.data, "publicado");
+      $("btn-publicar").classList.toggle("destaque-pendente", sujo || pendente);
+    } else {
+      if (sujo) status("Alterações não salvas", "pendente");
+      else if (salvoAs) status("Rascunho salvo às " + salvoAs, "salvo");
+      else if (item) status("Rascunho · " + item.data.toLowerCase(), "salvo");
+      else status("Novo rascunho", "");
+    }
+  }
+  function mexeu() { if (carregando) return; sujo = true; mostraStatus(); }
+  document.querySelector(".cms-editor").addEventListener("input", mexeu);
+  document.querySelector(".cms-editor").addEventListener("change", mexeu);
+
+  /* ---------- Título e linha fina crescem com o texto ---------- */
+  ["titulo", "linha"].forEach(function (id) {
+    var t = $(id);
+    function ajusta() { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }
+    t.addEventListener("input", ajusta); ajusta();
+    t.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); (id === "titulo" ? $("linha") : $("corpo")).focus(); } });
+  });
+
+  /* ---------- Capa ---------- */
+  var capa = $("capa"), capaUrl = "";
+  function lerImagem(arq, cb) { var r = new FileReader(); r.onload = function () { cb(r.result); }; r.readAsDataURL(arq); }
+  $("capa-arquivo").addEventListener("change", function (e) {
+    var arq = e.target.files[0]; if (!arq) return;
+    lerImagem(arq, function (url) {
+      capaUrl = url;
+      capa.classList.add("com-imagem");
+      var antiga = capa.querySelector("img"); if (antiga) antiga.remove();
+      var img = document.createElement("img"); img.src = url; img.alt = "Imagem de capa"; capa.appendChild(img);
+      if (!capa.querySelector(".capa-acoes")) {
+        var ac = document.createElement("div"); ac.className = "capa-acoes";
+        ac.innerHTML = '<span class="btn btn-amarelo">Trocar imagem</span><button type="button" class="btn btn-branco" data-tirar-capa>Remover imagem</button>';
+        capa.appendChild(ac);
+      }
+      mexeu();
+    });
+    e.target.value = "";
+  });
+  capa.addEventListener("click", function (e) {
+    if (e.target.closest("[data-tirar-capa]")) {
+      e.preventDefault();
+      V.confirmar({ titulo: "Remover a imagem de capa?", texto: "A capa sai da publicação. Para usá-la de novo, será preciso enviar a imagem outra vez.", ok: "Remover imagem", perigo: true,
+        aoConfirmar: function () {
+          capaUrl = ""; capa.classList.remove("com-imagem");
+          ["img", ".capa-acoes", ".ph"].forEach(function (s) { var n = capa.querySelector(s); if (n) n.remove(); }); mexeu();
+        } });
+    }
+  });
+  capa.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("capa-arquivo").click(); } });
+
+  /* ---------- Editor de texto ---------- */
+  var corpo = $("corpo"), selecao = null;
+  try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) { }
+  function guarda() { var s = window.getSelection(); if (s.rangeCount && corpo.contains(s.anchorNode)) selecao = s.getRangeAt(0).cloneRange(); }
+  function restaura() { corpo.focus(); if (selecao) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(selecao); } }
+  document.addEventListener("selectionchange", function () {
+    guarda();
+    ["bold", "italic"].forEach(function (c) {
+      var b = document.querySelector('[data-cmd="' + c + '"]');
+      try { b.classList.toggle("ativo", corpo.contains(window.getSelection().anchorNode) && document.queryCommandState(c)); } catch (e) { }
+    });
+  });
+  function insereHTML(html) { restaura(); document.execCommand("insertHTML", false, html); mexeu(); }
+
+  function modalCampo(titulo, rotulo, ph, cb) {
+    var ov = V.abrirModal('<h2 class="modal-titulo" style="margin-top:0">' + titulo + '</h2><form class="form-modal"><label>' + rotulo + '<input name="v" type="text" placeholder="' + ph + '"></label>' +
+      '<div class="acoes-modal"><button type="button" class="btn btn-branco" data-cancelar>Cancelar</button><button type="submit" class="btn btn-verde">Inserir</button></div></form>');
+    ov.querySelector("[data-cancelar]").addEventListener("click", V.fecharModal);
+    ov.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); var v = e.target.v.value.trim(); V.fecharModal(); if (v) cb(v); });
+  }
+
+  document.querySelector(".barra-formato").addEventListener("mousedown", function (e) { if (e.target.closest("button")) e.preventDefault(); });
+  document.querySelector(".barra-formato").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cmd]"); if (!b) return;
+    var c = b.getAttribute("data-cmd");
+    if (c === "bold" || c === "italic") { restaura(); document.execCommand(c); mexeu(); }
+    if (c === "citacao") {
+      restaura();
+      var dentro = window.getSelection().anchorNode && (window.getSelection().anchorNode.parentElement || {}).closest && window.getSelection().anchorNode.parentElement.closest("blockquote");
+      document.execCommand("formatBlock", false, dentro ? "p" : "blockquote"); mexeu();
+    }
+    if (c === "link") {
+      guarda();
+      var temTexto = selecao && !selecao.collapsed;
+      modalCampo("Inserir link", "Endereço (URL)", "https://", function (url) {
+        if (!/^https?:\/\//.test(url)) url = "https://" + url;
+        restaura();
+        if (temTexto) document.execCommand("createLink", false, url);
+        else document.execCommand("insertHTML", false, '<a href="' + url + '">' + url + '</a>&nbsp;');
+        mexeu();
+      });
+    }
+    if (c === "imagem") { guarda(); $("img-arquivo").click(); }
+    if (c === "video") {
+      guarda();
+      modalCampo("Inserir vídeo do YouTube", "Link do vídeo", "https://www.youtube.com/watch?v=…", function (url) {
+        insereHTML('<figure contenteditable="false"><div class="video-bloco"><span class="play">▶</span>Vídeo do YouTube</div><figcaption>' + V.esc(url) + '</figcaption></figure><p><br></p>');
+      });
+    }
+  });
+  $("img-arquivo").addEventListener("change", function (e) {
+    var arq = e.target.files[0]; if (!arq) return;
+    lerImagem(arq, function (url) { insereHTML('<figure><img src="' + url + '" alt=""><figcaption>Legenda da imagem (Foto: crédito)</figcaption></figure><p><br></p>'); });
+    e.target.value = "";
+  });
+
+  /* ---------- Tipo de conteúdo: módulos dinâmicos ---------- */
+  function tipoAtual() { return document.querySelector('input[name="tipo"]:checked').value; }
+  var tipoAnterior = "critica";
+  function moduloPreenchido(t) {
+    if (t === "critica") return !!nota || ["obra", "ano", "duracao", "direcao", "roteiro", "elenco"].some(function (k) { return $(k).value.trim(); }) || !!document.querySelector("#generos input:checked");
+    if (t === "lista") return obrasLista.valores().length > 0;
+    if (t === "noticia") return !!$("fontes").value.trim();
+    return false;
+  }
+  var NOME_MOD = { critica: "dados do módulo de crítica (nota, ficha técnica ou gêneros)", lista: "as obras da lista", noticia: "as fontes" };
+  function trocaTipo(e) {
+    var novo = e.target.value, velho = tipoAnterior;
+    if (novo === velho) return;
+    if (!moduloPreenchido(velho)) { tipoAnterior = novo; mostraModulo(); return; }
+    document.querySelector('input[name="tipo"][value="' + velho + '"]').checked = true;
+    V.confirmar({
+      titulo: "Trocar o tipo de conteúdo?",
+      texto: "Você já preencheu " + NOME_MOD[velho] + ". Em " + ROT[novo] + ", esses dados deixam de fazer parte da publicação. Se voltar para " + ROT[velho] + " antes de sair do editor, eles continuam aqui.",
+      ok: "Trocar para " + ROT[novo], cancelar: "Manter " + ROT[velho],
+      aoConfirmar: function () { document.querySelector('input[name="tipo"][value="' + novo + '"]').checked = true; tipoAnterior = novo; mostraModulo(); mexeu(); }
+    });
+  }
+  function mostraModulo() {
+    var t = tipoAtual();
+    tipoAnterior = t;
+    $("bloco-formato").hidden = t !== "critica";
+    ["critica", "lista", "noticia"].forEach(function (k) {
+      var m = $("mod-" + k), mostrar = k === t;
+      if (mostrar && m.hidden) { m.hidden = false; m.classList.remove("surge"); void m.offsetWidth; m.classList.add("surge"); }
+      if (!mostrar) m.hidden = true;
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="tipo"]'), function (r) { r.addEventListener("change", trocaTipo); });
+
+  /* ---------- Nota em copos (meio em meio, 0,5 a 5,0) ---------- */
+  var nota = 0, notaCaixa = $("nota-copos");
+  (function () {
+    var h = '<span class="copos copos-input" style="--copo-w:26px">';
+    for (var i = 1; i <= 5; i++) h += '<span class="copo"><span class="copo-img"></span><button type="button" class="meio meio-e" data-v="' + (i - .5) + '" aria-label="Nota ' + V.fmtNota(i - .5) + '"></button><button type="button" class="meio meio-d" data-v="' + i + '" aria-label="Nota ' + V.fmtNota(i) + '"></button></span>';
+    notaCaixa.innerHTML = h + '</span>';
+  })();
+  function pintaNota(v) {
+    Array.prototype.forEach.call(notaCaixa.querySelectorAll(".copo"), function (c, i) {
+      var est = v >= i + 1 ? "cheio" : (v >= i + .5 ? "metade" : "vazio");
+      c.querySelector(".copo-img").innerHTML = V.copoSVG(est);
+      c.style.color = est === "vazio" ? "var(--verde)" : "var(--amarelo)";
+    });
+    $("nota-valor").textContent = v ? V.fmtNota(v) : "0";
+  }
+  pintaNota(0);
+  notaCaixa.addEventListener("mouseover", function (e) { var b = e.target.closest(".meio"); if (b) pintaNota(+b.getAttribute("data-v")); });
+  notaCaixa.addEventListener("mouseleave", function () { pintaNota(nota); });
+  notaCaixa.addEventListener("click", function (e) { var b = e.target.closest(".meio"); if (b) { nota = +b.getAttribute("data-v"); pintaNota(nota); mexeu(); } });
+
+  /* ---------- Gêneros (24) ---------- */
+  $("generos").innerHTML = GENEROS.map(function (g) { return '<label><input type="checkbox" value="' + g + '"><span>' + g + '</span></label>'; }).join("");
+
+  /* ---------- Chips (tags e obras da lista) ---------- */
+  function chips(inputId, caixaId, comCritica) {
+    var lista = [], inp = $(inputId), caixa = $(caixaId);
+    function desenha() {
+      caixa.innerHTML = lista.map(function (t, i) {
+        var tem = comCritica && COM_CRITICA.some(function (o) { return norm(o) === norm(t); });
+        return '<span class="chip-filtro obra-chip">' + V.esc(t) + (tem ? '<span class="tem">tem crítica</span>' : '') + '<button type="button" data-i="' + i + '" aria-label="Remover ' + V.esc(t) + '">×</button></span>';
+      }).join("");
+    }
+    inp.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== ",") return;
+      e.preventDefault(); var v = inp.value.trim().replace(/,$/, ""); if (!v) return;
+      if (lista.map(norm).indexOf(norm(v)) === -1) lista.push(v);
+      inp.value = ""; desenha(); mexeu();
+    });
+    caixa.addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (b) { lista.splice(+b.getAttribute("data-i"), 1); desenha(); mexeu(); } });
+    return { valores: function () { return lista; }, add: function (v) { if (v && lista.map(norm).indexOf(norm(v)) === -1) lista.push(v); desenha(); } };
+  }
+  var tags = chips("tag-input", "tags", false);
+  var obrasLista = chips("obra-lista", "obras-lista", true);
+
+  /* ---------- Validação ---------- */
+  function problemas() {
+    var p = [], t = tipoAtual();
+    function falta(msg, el) { p.push({ msg: msg, el: el }); }
+    if (!$("titulo").value.trim()) falta("Escreva um título.", $("titulo"));
+    if (!$("linha").value.trim()) falta("Escreva a linha fina.", $("linha"));
+    if (!corpo.textContent.trim() && !corpo.querySelector("img, figure")) falta("Escreva o corpo do texto.", corpo);
+    if (!capaUrl) falta("Adicione uma imagem de capa.", capa);
+    if (t === "critica") {
+      if (!nota) falta("Dê a nota da crítica em copos.", document.querySelector(".nota-cms"));
+      if (!$("obra").value.trim()) falta("Preencha o título da obra na ficha técnica.", $("obra"));
+      if (!$("direcao").value.trim()) falta("Preencha a direção na ficha técnica.", $("direcao"));
+      if (!/^\d{4}$/.test($("ano").value.trim())) falta("Informe o ano de lançamento com 4 dígitos.", $("ano"));
+      if (!document.querySelector("#generos input:checked")) falta("Escolha pelo menos um gênero.", $("generos"));
+    }
+    if (t === "lista" && !obrasLista.valores().length) falta("Adicione as obras da lista.", $("obra-lista"));
+    return p;
+  }
+  function limpaRealces() { Array.prototype.forEach.call(document.querySelectorAll(".realce-erro"), function (n) { n.classList.remove("realce-erro"); }); }
+  function realca(p) {
+    limpaRealces();
+    p.forEach(function (x) { if (x.el) x.el.classList.add("realce-erro"); });
+  }
+  // o contorno some quando o campo é preenchido
+  document.querySelector(".cms-editor").addEventListener("input", function (e) { var n = e.target.closest(".realce-erro"); if (n) n.classList.remove("realce-erro"); });
+  document.querySelector(".cms-editor").addEventListener("change", function (e) { var n = e.target.closest(".realce-erro"); if (n) n.classList.remove("realce-erro"); });
+  document.querySelector(".cms-editor").addEventListener("click", function (e) { var n = e.target.closest(".nota-cms.realce-erro"); if (n && nota) n.classList.remove("realce-erro"); });
+
+  /* ---------- Pré-visualizar ---------- */
+  var ROT = { critica: "Crítica", lista: "Lista", noticia: "Notícia" };
+  function formato() { return document.querySelector('input[name="formato"]:checked').value; }
+  function tagTipo(t, lg) { return '<span class="tag ' + t + (lg ? ' lg' : '') + '"><span>' + ROT[t] + '</span>' + (t === "critica" ? '<span>' + formato() + '</span>' : '') + '</span>'; }
+  function dataHoje() { var d = new Date(), M = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"]; return d.getDate() + " de " + M[d.getMonth()] + " de " + d.getFullYear(); }
+  $("btn-preview").addEventListener("click", function () {
+    var t = tipoAtual(), E = V.esc;
+    var falta = function (txt) { return '<span class="prev-falta">' + txt + '</span>'; };
+    var capaHTML = capaUrl && capaUrl !== "existente" ? '<img src="' + capaUrl + '" alt="">' :
+      '<div class="ph" data-label="Sem imagem de capa"' + (capaUrl === "existente" && item && item.capa ? ' data-img="' + item.capa + '"' : '') + '></div>';
+    var ficha = "";
+    if (t === "critica") {
+      var gens = Array.prototype.map.call(document.querySelectorAll("#generos input:checked"), function (g) { return '<span class="chip">' + g.value + '</span>'; }).join("");
+      var anoDur = [$("ano").value.trim(), $("duracao").value.trim() ? $("duracao").value.trim() + " minutos" : ""].filter(Boolean).join(" · ");
+      ficha = '<section class="ficha prev-ficha"><div class="ficha-topo"><h2 class="ficha-titulo">Ficha técnica</h2>' + tagTipo("critica") + '</div>' +
+        '<div class="prev-nota"><span class="rotulo">Avaliação VENO</span>' + V.copos(nota, 26) + '<b>' + (nota ? V.fmtNota(nota) : "0") + '</b><small>/ 5,0</small></div>' +
+        (gens ? '<div class="generos">' + gens + '</div>' : '') +
+        '<dl>' +
+          '<div><dt>Título original</dt><dd>' + (E($("obra").value.trim()) || falta("não preenchido")) + '</dd></div>' +
+          '<div><dt>Ano / duração</dt><dd>' + (E(anoDur) || falta("não preenchido")) + '</dd></div>' +
+          '<div><dt>Direção</dt><dd>' + (E($("direcao").value.trim()) || falta("não preenchido")) + '</dd></div>' +
+          ($("roteiro").value.trim() ? '<div><dt>Roteiro</dt><dd>' + E($("roteiro").value.trim()) + '</dd></div>' : '') +
+          ($("elenco").value.trim() ? '<div><dt>Elenco principal</dt><dd>' + E($("elenco").value.trim()) + '</dd></div>' : '') +
+        '</dl></section>';
+    }
+    if (t === "lista" && obrasLista.valores().length) ficha = '<section class="ficha prev-ficha"><h2 class="ficha-titulo">Obras da lista</h2><ol class="prev-obras">' + obrasLista.valores().map(function (o) { return '<li>' + E(o) + '</li>'; }).join("") + '</ol></section>';
+    if (t === "noticia" && $("fontes").value.trim()) ficha = '<p class="prev-fontes"><b>Fontes:</b> ' + E($("fontes").value.trim()) + '</p>';
+    var ov = V.abrirModal('<p class="prev-aviso">Pré-visualização: é assim que a publicação aparecerá no portal.</p><div class="preview-artigo"><header class="materia-topo">' + tagTipo(t, true) +
+      '<h1 class="materia-titulo">' + (E($("titulo").value) || falta("Sem título")) + '</h1>' +
+      '<p class="materia-linha-fina">' + (E($("linha").value) || falta("Sem linha fina")) + '</p>' +
+      '<div class="materia-autoria"><span>Por <b>' + E(cms.nome) + '</b></span><span class="ponto"></span><span>' + (item && item.status === "publicado" ? item.dataLonga || item.data : dataHoje()) + '</span></div>' +
+      '<div class="player" data-prev-player data-titulo="' + E($("titulo").value || "previa") + '"></div></header>' +
+      '<figure><div class="capa">' + capaHTML + '</div>' + ($("credito").value.trim() ? '<figcaption class="credito">' + E($("credito").value.trim()) + '</figcaption>' : '') + '</figure>' +
+      '<article class="corpo-texto corpo-editor">' + (corpo.innerHTML || falta("O texto aparecerá aqui.")) + '</article>' + ficha + '</div>', "modal-preview");
+    var pl = ov.querySelector("[data-prev-player]"); if (pl && V.player) V.player(pl);
+  });
+
+
+  /* ---------- Abrir publicação existente (?editar=id) ---------- */
+  var m = /[?&]editar=([\w-]+)/.exec(location.search);
+  var item = m && (window.VENO_CMS || []).filter(function (d) { return d.id === m[1]; })[0];
+  if (item) {
+    document.title = (item.status === "rascunho" ? "Rascunho" : "Editar publicação") + " — VENO CMS";
+    $("titulo").value = item.titulo; $("linha").value = item.linha || "";
+    ["titulo", "linha"].forEach(function (id) { $(id).dispatchEvent(new Event("input")); });
+    corpo.innerHTML = (item.corpo || []).map(function (p) { return "<p>" + V.esc(p) + "</p>"; }).join("");
+    document.querySelector('input[name="tipo"][value="' + item.tipo + '"]').checked = true;
+    document.querySelector('input[name="formato"][value="' + item.formato + '"]').checked = true;
+    mostraModulo(); $("mod-" + item.tipo).classList.remove("surge");
+    if (item.status === "publicado") {   // capa já enviada
+      capaUrl = "existente"; capa.classList.add("com-imagem");
+      var ph = document.createElement("div"); ph.className = "ph"; ph.setAttribute("data-label", "Imagem de capa atual"); if (item.capa) ph.setAttribute("data-img", item.capa); ph.style.position = "absolute"; ph.style.inset = "0";
+      capa.appendChild(ph);
+      var ac = document.createElement("div"); ac.className = "capa-acoes";
+      ac.innerHTML = '<span class="btn btn-amarelo">Trocar imagem</span><button type="button" class="btn btn-branco" data-tirar-capa>Remover imagem</button>';
+      capa.appendChild(ac);
+      $("credito").value = "Foto: Divulgação";
+    }
+    if (item.tipo === "critica") {
+      nota = item.nota || 0; pintaNota(nota);
+      ["obra", "ano", "duracao", "direcao", "roteiro", "elenco"].forEach(function (k) { $(k).value = item[k] || ""; });
+      Array.prototype.forEach.call(document.querySelectorAll("#generos input"), function (g) { g.checked = (item.generos || []).indexOf(g.value) > -1; });
+    }
+    if (item.tipo === "lista") (item.obras || []).forEach(obrasLista.add);
+    if (item.tipo === "noticia") $("fontes").value = item.fontes || "";
+    (item.tags || []).forEach(tags.add);
+    publicado = item.status === "publicado";
+    if (publicado) { $("btn-publicar").textContent = "Atualizar"; $("btn-salvar").textContent = "Salvar alterações"; }
+  }
+  /* rascunhos e alterações salvas antes (guardados no navegador) */
+  var salvos = V.Estado.extra("cms-salvos") || {}, idAtual = item ? item.id : (/[?&]novo=([\w-]+)/.exec(location.search) || [])[1] || null;
+  function snapshot() {
+    return { titulo: $("titulo").value, linha: $("linha").value, corpo: corpo.innerHTML, tipo: tipoAtual(), formato: formato(), credito: $("credito").value, nota: nota,
+      ficha: ["obra", "ano", "duracao", "direcao", "roteiro", "elenco"].map(function (k) { return $(k).value; }),
+      generos: Array.prototype.map.call(document.querySelectorAll("#generos input:checked"), function (g) { return g.value; }),
+      obras: obrasLista.valores().slice(), fontes: $("fontes").value, tags: tags.valores().slice(), hora: hora(), ts: Date.now() };
+  }
+  function aplica(sv) {
+    $("titulo").value = sv.titulo; $("linha").value = sv.linha; corpo.innerHTML = sv.corpo; $("credito").value = sv.credito || "";
+    ["titulo", "linha"].forEach(function (id) { $(id).dispatchEvent(new Event("input")); });
+    document.querySelector('input[name="tipo"][value="' + sv.tipo + '"]').checked = true;
+    document.querySelector('input[name="formato"][value="' + sv.formato + '"]').checked = true;
+    nota = sv.nota || 0; pintaNota(nota);
+    ["obra", "ano", "duracao", "direcao", "roteiro", "elenco"].forEach(function (k, i) { $(k).value = sv.ficha[i] || ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("#generos input"), function (g) { g.checked = sv.generos.indexOf(g.value) > -1; });
+    sv.obras.forEach(obrasLista.add); $("fontes").value = sv.fontes || ""; sv.tags.forEach(tags.add);
+    mostraModulo(); Array.prototype.forEach.call(document.querySelectorAll(".modulo"), function (m) { m.classList.remove("surge"); });
+    salvoAs = sv.hora; pendente = publicado;
+  }
+  if (idAtual && salvos[idAtual]) aplica(salvos[idAtual]);
+  mostraModulo(); Array.prototype.forEach.call(document.querySelectorAll(".modulo"), function (m) { m.classList.remove("surge"); });
+  carregando = false; mostraStatus();
+
+  function salvar() {
+    if (!idAtual) { idAtual = "novo-" + Date.now(); try { history.replaceState(null, "", "1-cms-editor.html?novo=" + idAtual); } catch (e) { } }
+    var sv = snapshot(); salvos = V.Estado.extra("cms-salvos") || {}; salvos[idAtual] = sv; V.Estado.setExtra("cms-salvos", salvos);
+    salvoAs = sv.hora; sujo = false; pendente = publicado; mostraStatus();
+    V.aviso(publicado ? "Alterações salvas (ainda não publicadas)" : "Rascunho salvo");
+  }
+  function descartar() { salvos = V.Estado.extra("cms-salvos") || {}; if (idAtual) delete salvos[idAtual]; V.Estado.setExtra("cms-salvos", salvos); }
+  $("btn-salvar").addEventListener("click", salvar);
+
+  /* ---------- Sair do editor: pergunta se há alterações não salvas ---------- */
+  document.querySelector(".voltar-cms").addEventListener("click", function (e) {
+    if (!sujo) return;
+    e.preventDefault();
+    var destino = "1-cms-publicacoes.html" + (publicado ? "" : "?aba=rascunho");
+    var ir = function () { location.href = destino; };
+    V.confirmar(publicado ? {
+      titulo: "Sair sem salvar as alterações?",
+      texto: "Você alterou esta publicação e ainda não salvou. O que fazer com as alterações?",
+      ok: "Salvar alterações", cancelar: "Continuar editando",
+      extra: { rotulo: "Descartar alterações", acao: function () { location.href = "1-cms-publicacoes.html"; } },
+      aoConfirmar: function () { salvar(); setTimeout(function () { location.href = "1-cms-publicacoes.html"; }, 600); }
+    } : {
+      titulo: "Salvar o rascunho antes de sair?",
+      texto: "Há alterações que ainda não foram salvas.",
+      ok: "Salvar rascunho", cancelar: "Continuar editando",
+      extra: { rotulo: (item || salvoAs) ? "Descartar alterações" : "Descartar publicação", acao: function () { if (!item && !salvoAs) descartar(); location.href = "1-cms-publicacoes.html" + (item || salvoAs ? "?aba=rascunho" : ""); } },
+      aoConfirmar: function () { salvar(); setTimeout(ir, 600); }
+    });
+  });
+
+  /* ---------- Publicar ---------- */
+  $("btn-publicar").addEventListener("click", function () {
+    var p = problemas();
+    if (p.length) {
+      realca(p);
+      var ov = V.abrirModal('<h2 class="modal-titulo" style="margin-top:0">Quase lá</h2><div class="erros-publicar"><b>Antes de publicar, falta:</b><ul>' +
+        p.map(function (x) { return '<li>' + x.msg + '</li>'; }).join("") + '</ul></div><p class="modal-texto">Os campos que faltam estão contornados em vermelho.</p><button type="button" class="btn btn-verde btn-bloco" data-ok>Voltar à edição</button>');
+      ov.querySelector("[data-ok]").addEventListener("click", function () {
+        V.fecharModal();
+        var el = p[0].el; if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); if (el.focus && /INPUT|TEXTAREA/.test(el.tagName)) el.focus(); }
+      });
+      return;
+    }
+    limpaRealces();
+    V.confirmar({
+      titulo: publicado ? "Atualizar a publicação?" : "Publicar agora?",
+      texto: publicado ? "As alterações vão substituir a versão que está no ar." : "“" + V.esc($("titulo").value) + "” ficará visível para todos os leitores do VENO.",
+      ok: publicado ? "Atualizar" : "Publicar",
+      aoConfirmar: publicarDeVez
+    });
+  });
+  function publicarDeVez() {
+    var t = tipoAtual(), href = { critica: "critica.html", lista: "lista.html", noticia: "noticia.html" }[t];
+    var atualizou = publicado;
+    descartar(); sujo = false; pendente = false; salvoAs = "";
+    V.abrirModal(tagTipo(t, true) +
+      '<h2 class="modal-titulo">' + (atualizou ? 'Publicação atualizada!' : 'Publicação no ar!') + '</h2><p class="modal-texto">“' + V.esc($("titulo").value) + '” foi publicada no VENO e a versão em áudio está sendo gerada.</p>' +
+      '<div class="acoes-modal"><a class="btn btn-branco" href="1-cms-publicacoes.html">Minhas publicações</a><a class="btn btn-verde" href="' + href + '" target="_blank" rel="noopener">Ver no portal ↗</a></div>');
+    status((atualizou ? "Atualizado às " : "Publicado às ") + hora(), "publicado");
+    $("btn-publicar").classList.remove("destaque-pendente");
+  }
+})();
+</script>
+</body>
+</html>

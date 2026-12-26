@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minhas publicações — VENO CMS</title>
+  <link rel="stylesheet" href="css/veno.css">
+</head>
+<body data-cms>
+
+<header class="cms-topo">
+  <div class="esq">
+    <img class="logo" src="assets/svg/veno-logo-amarelo.svg" alt="VENO">
+    <span class="painel">Painel do redator</span>
+  </div>
+  <div class="dir">
+    <a class="ver-portal" href="index.html" target="_blank" rel="noopener">Ver portal público ↗</a>
+    <span class="sep-v"></span>
+    <span class="nome-red" id="nome-red">Lucas Ramos</span>
+    <span class="ava" id="ava">LR</span>
+    <a class="sair-cms" href="1-cms-login.html" id="sair">Sair</a>
+  </div>
+</header>
+
+<main class="cms-pagina">
+  <div class="cms-pagina-topo">
+    <div>
+      <h1>Minhas publicações</h1>
+      <p>Clique em qualquer publicação para abrir o editor e atualizar o conteúdo.</p>
+    </div>
+    <a class="btn btn-verde" href="1-cms-editor.html"><b>+</b> Nova publicação</a>
+  </div>
+
+  <div class="cms-abas-linha">
+    <div class="cms-abas" role="tablist" aria-label="Situação">
+      <button type="button" role="tab" aria-selected="true" data-aba="publicado">Publicados <span class="n" id="n-pub">0</span></button>
+      <button type="button" role="tab" aria-selected="false" data-aba="rascunho">Rascunhos <span class="n" id="n-rasc">0</span></button>
+    </div>
+    <label class="cms-ordem">Ordenar:
+      <select id="ordem"><option value="recentes">Mais recentes primeiro</option><option value="antigos">Mais antigos primeiro</option></select>
+    </label>
+  </div>
+
+  <section class="cms-grid" id="grade" aria-live="polite"></section>
+</main>
+
+<script src="js/veno.js"></script>
+<script src="js/cms-dados.js"></script>
+<script>
+(function () {
+  var V = window.VENO, D = window.VENO_CMS, $ = function (id) { return document.getElementById(id); };
+  var ROT = { critica: "Crítica", lista: "Lista", noticia: "Notícia" };
+  var cms = V.Estado.extra("cms") || { nome: "Lucas Ramos" };
+  $("nome-red").textContent = cms.nome;
+  $("ava").textContent = cms.nome.split(/\s+/).map(function (p) { return p[0]; }).slice(0, 2).join("").toUpperCase();
+  $("sair").addEventListener("click", function () { V.Estado.setExtra("cms", null); });
+
+  /* data para ordenar: "18 nov. 2026", "Salvo há 2 horas", "Salvo ontem" */
+  var MES = { "jan.": 0, "fev.": 1, "mar.": 2, "abr.": 3, "mai.": 4, "jun.": 5, "jul.": 6, "ago.": 7, "set.": 8, "out.": 9, "nov.": 10, "dez.": 11 };
+  function quando(d) {
+    if (d.ts) return d.ts;
+    var m = /(\d+) (\w+\.) (\d{4})/.exec(d.data); if (m) return new Date(+m[3], MES[m[2]], +m[1]).getTime();
+    var h = /há (\d+) hora/.exec(d.data); if (h) return Date.now() - h[1] * 3600e3;
+    if (/ontem/.test(d.data)) return Date.now() - 864e5;
+    return 0;
+  }
+  // rascunhos e alterações salvos no editor
+  var salvos = V.Estado.extra("cms-salvos") || {};
+  var todos = D.map(function (d) {
+    var sv = salvos[d.id], c = Object.assign({}, d);
+    if (sv && d.status === "rascunho") { c.titulo = sv.titulo || d.titulo; c.tipo = sv.tipo; c.formato = sv.formato; c.data = "Salvo às " + sv.hora; c.ts = sv.ts; }
+    if (sv && d.status === "publicado") c.pendente = sv.hora;
+    return c;
+  });
+  Object.keys(salvos).filter(function (k) { return /^novo-/.test(k); }).forEach(function (k) {
+    var sv = salvos[k];
+    todos.push({ id: k, novo: true, status: "rascunho", titulo: sv.titulo || "Sem título", tipo: sv.tipo, formato: sv.formato, data: "Salvo às " + sv.hora, ts: sv.ts });
+  });
+  var pubs = todos.filter(function (d) { return d.status === "publicado"; }), rascs = todos.filter(function (d) { return d.status === "rascunho"; });
+  $("n-pub").textContent = ("0" + pubs.length).slice(-2);
+  $("n-rasc").textContent = ("0" + rascs.length).slice(-2);
+
+  var LAPIS = '<svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.6 2.6a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8L7.2 16.6l-4.4 1.2a.6.6 0 0 1-.7-.7l1.2-4.4z"/></svg>';
+  function card(d) {
+    var rasc = d.status === "rascunho";
+    return '<a class="cms-item' + (rasc ? ' rascunho' : '') + '" href="1-cms-editor.html?' + (d.novo ? 'novo=' : 'editar=') + d.id + '">' +
+      '<div class="topo">' + (rasc ? '<span class="selo-rasc">Rascunho · ' + ROT[d.tipo] + '</span>' : '<span class="tag ' + d.tipo + '"><span>' + ROT[d.tipo] + '</span><span>' + d.formato + '</span></span>') +
+      '<span class="quando">' + (rasc ? d.data : 'Publicado em ' + d.data + (d.pendente ? ' · alterações não publicadas' : '')) + '</span></div>' +
+      '<h2>' + V.esc(d.titulo) + '</h2>' +
+      '<div class="img"><div class="ph" data-label="Imagem de capa"' + (d.capa ? ' data-img="' + d.capa + '"' : '') + '></div></div>' +
+      '<span class="editar">' + LAPIS + (rasc ? 'Continuar editando' : 'Editar publicação') + '</span></a>';
+  }
+  var abaAtual = "publicado";
+  function mostra(aba) {
+    abaAtual = aba;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-aba]"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-aba") === aba); });
+    var sentido = $("ordem").value === "antigos" ? 1 : -1;
+    var itens = (aba === "publicado" ? pubs : rascs).slice().sort(function (a, b) { return sentido * (quando(a) - quando(b)); });
+    $("grade").innerHTML = itens.map(card).join("");
+  }
+  $("ordem").addEventListener("change", function () { mostra(abaAtual); });
+  document.querySelector(".cms-abas").addEventListener("click", function (e) { var b = e.target.closest("[data-aba]"); if (b) mostra(b.getAttribute("data-aba")); });
+  mostra(/aba=rascunho/.test(location.search) ? "rascunho" : "publicado");
+})();
+</script>
+</body>
+</html>

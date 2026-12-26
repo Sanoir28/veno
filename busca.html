@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Busca — VENO</title>
+  <link rel="stylesheet" href="css/veno.css">
+</head>
+<body data-section="busca">
+
+<main class="container busca">
+  <div class="arquivo-grid">
+    <div>
+      <div id="autor-card"></div>
+
+      <form class="busca-barra" id="form-busca" role="search">
+        <label class="sr-only" for="termo">Buscar no VENO</label>
+        <input id="termo" type="search" placeholder="Buscar obras, diretores, atores ou autores" autocomplete="off">
+        <button type="submit" class="btn btn-verde">Buscar</button>
+      </form>
+
+      <section class="filtros" aria-label="Filtros">
+        <span class="nivel-rot">Filtros gerais</span>
+        <div class="filtros-linha">
+          <label class="campo-filtro">Tipo de conteúdo
+            <select id="f-tipo"><option value="">Todos</option><option value="critica">Críticas</option><option value="lista">Listas</option><option value="noticia">Notícias</option></select>
+          </label>
+          <label class="campo-filtro">Formato da obra
+            <select id="f-formato"><option value="">Todos</option><option value="Filme">Filme</option><option value="Série">Série</option><option value="Doc">Documentário</option></select>
+          </label>
+          <div class="campo-filtro"><label for="f-autor">Autor</label><input id="f-autor" type="text" placeholder="Digite um nome" autocomplete="off" data-auto="autor"></div>
+          <label class="campo-filtro">Ano de publicação
+            <select id="f-ano"><option value="">Todos os anos</option><option value="2026">2026</option><option value="2025">2025</option></select>
+          </label>
+        </div>
+        <div class="nivel2" id="nivel2" hidden>
+          <span class="nivel-rot">Filtros da obra (ficha técnica)</span>
+          <div class="filtros-linha tres">
+            <label class="campo-filtro">Gênero<select id="f-genero"><option value="">Todos os gêneros</option></select></label>
+            <div class="campo-filtro"><label for="f-diretor">Direção</label><input id="f-diretor" type="text" placeholder="Digite o nome do diretor" autocomplete="off" data-auto="diretor"></div>
+            <div class="campo-filtro"><label for="f-elenco">Elenco</label><input id="f-elenco" type="text" placeholder="Digite o nome de um ator ou atriz" autocomplete="off" data-auto="elenco"></div>
+          </div>
+        </div>
+        <div class="ativos" id="ativos" hidden></div>
+      </section>
+
+      <div class="resultados-topo">
+        <p class="contagem" id="contagem"></p>
+        <div class="ordenar" id="ordenar"></div>
+      </div>
+      <div class="arquivo-feed" id="feed"></div>
+      <div class="ver-mais-area" id="mais"></div>
+    </div>
+
+    <aside class="ad-lateral" aria-label="Publicidade">
+      <span class="rot">Publicidade</span>
+      <div class="caixa">Banner 300×600</div>
+    </aside>
+  </div>
+</main>
+
+<script src="js/veno.js"></script>
+<script src="js/busca-dados.js"></script>
+<script>
+(function () {
+  var V = window.VENO, B = window.VENO_BUSCA;
+  var ROT = { critica: "Crítica", lista: "Lista", noticia: "Notícia" };
+  var ROT_TIPO = { critica: "Críticas", lista: "Listas", noticia: "Notícias" };
+  var SETA = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+  var $ = function (id) { return document.getElementById(id); };
+  function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
+  /* ---------- Estado dos filtros (vem do endereço: ?q=&tipo=&formato=&autor=&ano=&genero=&diretor=&elenco=) ---------- */
+  var F = { q: "", tipo: "", formato: "", autor: "", ano: "", genero: "", diretor: "", elenco: "" }, ordem = "relevantes";
+  (location.search.slice(1).split("&")).forEach(function (p) {
+    var kv = p.split("="); if (!kv[0] || !(kv[0] in F)) return;
+    try { F[kv[0]] = decodeURIComponent((kv[1] || "").replace(/\+/g, " ")); } catch (e) { }
+  });
+  if (F.genero || F.diretor || F.elenco) F.tipo = "critica";   // links da ficha técnica
+
+  // opções de gênero (24)
+  $("f-genero").innerHTML += B.generos.map(function (g) { return '<option>' + g + '</option>'; }).join("");
+
+  /* ---------- Autocomplete ---------- */
+  function valores(tipo) {
+    var set = {};
+    B.itens.forEach(function (it) {
+      if (tipo === "autor") set[it.autor] = 1;
+      if (tipo === "diretor") it.diretores.forEach(function (d) { set[d] = 1; });
+      if (tipo === "elenco") it.elenco.forEach(function (d) { set[d] = 1; });
+    });
+    return Object.keys(set).sort();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-auto]"), function (inp) {
+    var chave = inp.getAttribute("data-auto"), lista = null, foco = -1;
+    function fecha() { if (lista) { lista.remove(); lista = null; } foco = -1; }
+    function escolhe(v) { inp.value = v; F[chave] = v; fecha(); aplicar(); }
+    inp.addEventListener("input", function () {
+      fecha();
+      var t = norm(inp.value); if (!t) { if (F[chave]) { F[chave] = ""; aplicar(); } return; }
+      var ms = valores(chave).filter(function (v) { return norm(v).indexOf(t) > -1; }).slice(0, 8);
+      lista = document.createElement("ul"); lista.className = "sugestoes"; lista.setAttribute("role", "listbox");
+      lista.innerHTML = ms.length ? ms.map(function (v) {
+        var i = norm(v).indexOf(t);
+        return '<li role="option" data-v="' + v + '">' + v.slice(0, i) + '<mark>' + v.slice(i, i + t.length) + '</mark>' + v.slice(i + t.length) + '</li>';
+      }).join("") : '<li aria-disabled="true" style="cursor:default;color:var(--verde-60)">Nenhum nome encontrado</li>';
+      inp.parentNode.appendChild(lista);
+      lista.addEventListener("mousedown", function (e) { var li = e.target.closest("[data-v]"); if (li) { e.preventDefault(); escolhe(li.getAttribute("data-v")); } });
+    });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {   // Enter: escolhe a sugestão marcada (ou a primeira); sem sugestão, filtra pelo nome digitado
+        e.preventDefault();
+        var ops = lista ? lista.querySelectorAll("[data-v]") : [];
+        if (ops.length) escolhe(ops[foco > -1 ? foco : 0].getAttribute("data-v"));
+        else if (inp.value.trim()) escolhe(inp.value.trim());
+        return;
+      }
+      if (!lista) return;
+      var lis = lista.querySelectorAll("[data-v]");
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault(); foco = Math.max(0, Math.min(lis.length - 1, foco + (e.key === "ArrowDown" ? 1 : -1)));
+        Array.prototype.forEach.call(lis, function (l, i) { l.classList.toggle("foco", i === foco); });
+      }
+      if (e.key === "Escape") fecha();
+    });
+    inp.addEventListener("blur", function () { setTimeout(fecha, 150); });
+  });
+
+  /* ---------- Ordenação (mesmo menu de "Minhas avaliações") ---------- */
+  var ORDENS = [["relevantes", "Mais relevantes"], ["recentes", "Mais recentes"], ["antigos", "Mais antigos"]];
+  $("ordenar").innerHTML = '<button type="button" class="ordenar-btn" aria-haspopup="listbox" aria-expanded="false"><span class="rot-pre">Ordenar:</span> <span data-rot>Mais relevantes</span>' + SETA + '</button>' +
+    '<ul class="ordenar-menu" role="listbox" hidden>' + ORDENS.map(function (o) { return '<li role="option" tabindex="-1" data-ordem="' + o[0] + '" aria-selected="' + (o[0] === ordem) + '">' + o[1] + '</li>'; }).join("") + '</ul>';
+  (function () {
+    var caixa = $("ordenar"), btn = caixa.querySelector(".ordenar-btn"), menu = caixa.querySelector(".ordenar-menu");
+    function abrir(s) { menu.hidden = !s; btn.setAttribute("aria-expanded", s); caixa.classList.toggle("aberto", s); }
+    btn.addEventListener("click", function () { abrir(menu.hidden); });
+    menu.addEventListener("click", function (e) {
+      var li = e.target.closest("[data-ordem]"); if (!li) return;
+      ordem = li.getAttribute("data-ordem");
+      Array.prototype.forEach.call(menu.children, function (x) { x.setAttribute("aria-selected", x === li); });
+      caixa.querySelector("[data-rot]").textContent = li.textContent; abrir(false); aplicar();
+    });
+    document.addEventListener("click", function (e) { if (!caixa.contains(e.target)) abrir(false); });
+  })();
+
+  /* ---------- Busca ---------- */
+  function pontua(it, termos) {
+    if (!termos.length) return 1;
+    var s = 0;
+    termos.forEach(function (t) {
+      if (norm(it.titulo).indexOf(t) > -1) s += 3;
+      if (norm(it.obra).indexOf(t) > -1) s += 3;
+      if (it.diretores.concat(it.elenco, it.generos).some(function (x) { return norm(x).indexOf(t) > -1; })) s += 2;
+      if (norm(it.autor).indexOf(t) > -1) s += 2;
+      if (norm(it.resumo).indexOf(t) > -1) s += 1;
+    });
+    return s;
+  }
+  function card(it) {
+    return '<a class="arquivo-item" href="' + it.href + '"><div class="img"><div class="ph" data-img="' + it.img + '"></div></div><div class="info">' +
+      '<div class="meta"><span class="tag ' + it.tipo + '"><span>' + ROT[it.tipo] + '</span><span>' + it.fmt + '</span></span></div>' +
+      '<h2>' + it.titulo + '</h2><p class="resumo">' + it.resumo + '</p>' +
+      '<div class="byline"><span class="autor">Por <b>' + it.autor + '</b></span><span class="tempo">· ' + it.dataTxt + '</span></div></div></a>';
+  }
+
+  function sincronizaCampos() {
+    $("termo").value = F.q; $("f-tipo").value = F.tipo; $("f-formato").value = F.formato; $("f-autor").value = F.autor;
+    $("f-ano").value = F.ano; $("f-genero").value = F.genero; $("f-diretor").value = F.diretor; $("f-elenco").value = F.elenco;
+    var hq = $("q"); if (hq) hq.value = F.q;
+  }
+
+  function aplicar() {
+    // Filtros da ficha técnica só existem para Críticas (divulgação progressiva)
+    var n2 = $("nivel2"), mostrar = F.tipo === "critica";
+    if (mostrar && n2.hidden) { n2.hidden = false; n2.classList.remove("surge"); void n2.offsetWidth; n2.classList.add("surge"); }
+    if (!mostrar) { n2.hidden = true; F.genero = F.diretor = F.elenco = ""; }
+    sincronizaCampos();
+
+    // Card do autor
+    var a = B.autores[F.autor];
+    $("autor-card").innerHTML = a ? '<section class="autor-card" aria-label="Perfil editorial"><div class="foto"><div class="ph" data-img="' + a.foto + '"></div></div><div>' +
+      '<span class="eyebrow">Perfil editorial</span><h2>' + F.autor + '</h2><p class="cargo">' + a.cargo + '</p><p class="bio">' + a.bio + '</p>' +
+      '<p class="areas">Áreas de cobertura: ' + a.areas + '</p></div></section>' : "";
+
+    var termos = norm(F.q).split(/\s+/).filter(Boolean);
+    var res = B.itens.filter(function (it) {
+      if (F.tipo && it.tipo !== F.tipo) return false;
+      if (F.formato && it.fmt !== F.formato) return false;
+      if (F.autor && it.autor !== F.autor) return false;
+      if (F.ano && String(it.ano) !== F.ano) return false;
+      if (F.genero && it.generos.indexOf(F.genero) === -1) return false;
+      if (F.diretor && it.diretores.indexOf(F.diretor) === -1) return false;
+      if (F.elenco && it.elenco.indexOf(F.elenco) === -1) return false;
+      it._s = pontua(it, termos);
+      return it._s > 0;
+    });
+    res.sort(function (x, y) {
+      if (ordem === "recentes") return y.data < x.data ? -1 : 1;
+      if (ordem === "antigos") return x.data < y.data ? -1 : 1;
+      return (y._s - x._s) || (y.data < x.data ? -1 : 1);
+    });
+
+    // Chips de filtros ativos
+    var nomes = { q: "Busca", tipo: "Conteúdo", formato: "Formato", autor: "Autor", ano: "Ano", genero: "Gênero", diretor: "Direção", elenco: "Elenco" };
+    var chips = Object.keys(F).filter(function (k) { return F[k]; }).map(function (k) {
+      var v = k === "tipo" ? ROT_TIPO[F[k]] : (k === "formato" && F[k] === "Doc" ? "Documentário" : F[k]);
+      return '<span class="chip-filtro">' + nomes[k] + ': ' + V.esc(v) + '<button type="button" data-tira="' + k + '" aria-label="Remover filtro ' + nomes[k] + '">×</button></span>';
+    });
+    $("ativos").hidden = !chips.length;
+    $("ativos").innerHTML = '<span class="rot">Filtros ativos:</span>' + chips.join("") + '<button type="button" class="limpar" data-limpar>Limpar filtros</button>';
+
+    // Resultados
+    $("contagem").innerHTML = '<b>' + res.length + '</b> ' + (res.length === 1 ? "resultado encontrado" : "resultados encontrados");
+    var feed = $("feed"), area = $("mais"), nova = area.cloneNode(false);
+    area.parentNode.replaceChild(nova, area);
+    if (!res.length) {
+      feed.innerHTML = '<div class="sem-resultados"><h3>Nenhum resultado encontrado</h3><p>Tente outras palavras ou remova alguns filtros.</p></div>';
+      return;
+    }
+    nova.innerHTML = '<button type="button" class="btn btn-verde">Ver mais</button><p class="fim" hidden>Esses são todos os resultados.</p>';
+    var cards = res.map(card);
+    feed.innerHTML = cards.slice(0, 8).join("");
+    var lotes = []; for (var i = 8; i < cards.length; i += 6) lotes.push(cards.slice(i, i + 6).join(""));
+    V.verMais(nova, feed, lotes);
+  }
+
+  /* ---------- Eventos ---------- */
+  $("form-busca").addEventListener("submit", function (e) { e.preventDefault(); F.q = $("termo").value.trim(); aplicar(); });
+  [["f-tipo", "tipo"], ["f-formato", "formato"], ["f-ano", "ano"], ["f-genero", "genero"]].forEach(function (p) {
+    $(p[0]).addEventListener("change", function () { F[p[1]] = this.value; aplicar(); });
+  });
+  $("ativos").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-tira]"); if (b) { F[b.getAttribute("data-tira")] = ""; aplicar(); }
+    if (e.target.closest("[data-limpar]")) { Object.keys(F).forEach(function (k) { F[k] = ""; }); aplicar(); }
+  });
+  // A busca do cabeçalho também funciona sem recarregar nesta página
+  document.addEventListener("submit", function (e) {
+    if (e.target.classList && e.target.classList.contains("header-search")) { e.preventDefault(); F.q = $("q").value.trim(); aplicar(); window.scrollTo(0, 0); }
+  });
+
+  aplicar();
+})();
+</script>
+</body>
+</html>

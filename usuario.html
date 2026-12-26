@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perfil — VENO</title>
+  <link rel="stylesheet" href="css/veno.css">
+</head>
+<body data-section="perfil">
+
+<main class="container perfil" id="perfil"></main>
+
+<script src="js/veno.js"></script>
+<script src="js/perfil-dados.js"></script>
+<script>
+(function () {
+  var V = window.VENO, P = V.Perfil, raiz = document.getElementById("perfil");
+  var O = P.outro(P.slugAtual() || "beatriz");
+  document.title = O.nome + " — VENO";
+  var avs = O.avaliacoes(), cs = O.comentarios();
+  raiz.innerHTML =
+    '<section class="perfil-id" aria-label="Informações do perfil">' +
+      '<div class="perfil-foto-wrap"><div class="perfil-foto" data-img="' + O.foto + '">' + V.avatarConteudo({ nome: O.nome }) + '</div></div>' +
+      '<div><div class="perfil-nome"><h1>' + O.nome + '</h1></div>' +
+        '<p class="perfil-sub">Membro do VENO desde ' + O.desde + '</p>' +
+        '<div class="perfil-stats"><span><b>' + avs.length + '</b>avaliações</span><span><b>' + cs.length + '</b>comentários</span></div></div>' +
+    '</section>' +
+    '<section class="perfil-sec" aria-labelledby="t-aval"><div class="section-head"><h2 class="section-title" id="t-aval">Avaliações de ' + O.curto + '</h2><a class="btn btn-branco" href="avaliacoes.html?u=' + O.slug + '">Ver mais</a></div>' +
+      '<div class="aval-grid">' + avs.slice(0, 5).map(P.cardAvaliacao).join("") + '</div></section>' +
+    '<section class="perfil-sec" aria-labelledby="t-com"><div class="section-head"><h2 class="section-title" id="t-com">Comentários de ' + O.curto + '</h2><a class="btn btn-branco" href="comentarios.html?u=' + O.slug + '">Ver mais</a></div>' +
+      '<div class="meus-coments">' + cs.slice(0, 3).map(function (c) { return P.cardComentario(c, O.slug); }).join("") + '</div></section>';
+})();
+</script>
+</body>
+</html>

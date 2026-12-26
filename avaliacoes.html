@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minhas avaliações — VENO</title>
+  <link rel="stylesheet" href="css/veno.css">
+</head>
+<body data-section="perfil">
+
+<main class="container perfil" id="pagina"></main>
+
+<script src="js/veno.js"></script>
+<script src="js/perfil-dados.js"></script>
+<script>
+(function () {
+  var V = window.VENO, P = V.Perfil, raiz = document.getElementById("pagina");
+  var ORDENS = [
+    ["recentes", "Mais recentes"],
+    ["antigas", "Mais antigas"],
+    ["maior", "Maior nota"],
+    ["menor", "Menor nota"]
+  ];
+  var ordem = "recentes", INI = 10, PASSO = 5;   // abre com 2 linhas e carrega 1 linha por vez
+  var SETA = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+
+  function ordenadas() {
+    var O = P.outro(P.slugAtual());
+    var l = (O ? O.avaliacoes() : P.avaliacoes()).slice();      // [titulo, nota, posição] — posição 0 = mais recente
+    l.sort(function (a, b) {
+      if (ordem === "antigas") return b[2] - a[2];
+      if (ordem === "maior") return (b[1] - a[1]) || (a[2] - b[2]);
+      if (ordem === "menor") return (a[1] - b[1]) || (a[2] - b[2]);
+      return a[2] - b[2];
+    });
+    return l;
+  }
+
+  function montarLista() {
+    var area = document.getElementById("mais"), feed = document.getElementById("feed");
+    var novaArea = area.cloneNode(false);           // recria a área do botão (remove eventos antigos)
+    novaArea.innerHTML = '<button type="button" class="btn btn-verde">Ver mais</button><p class="fim" hidden>' + (P.outro(P.slugAtual()) ? 'Você chegou ao fim das avaliações de ' + P.outro(P.slugAtual()).curto + '.' : 'Você chegou ao fim das suas avaliações.') + '</p>';
+    area.parentNode.replaceChild(novaArea, area);
+    var cards = ordenadas().map(P.cardAvaliacao);
+    feed.innerHTML = cards.slice(0, INI).join("");
+    V.verMais(novaArea, feed, P.lotes(cards, INI, PASSO));
+  }
+
+  function render() {
+    var O = P.outro(P.slugAtual());     // ?u=... → avaliações de outro usuário (público)
+    if (!O && !V.Store.get()) { P.deslogado(raiz, "suas avaliações"); return; }
+    document.title = (O ? "Avaliações de " + O.curto : "Minhas avaliações") + " — VENO";
+    var rot = ORDENS.filter(function (o) { return o[0] === ordem; })[0][1];
+    raiz.innerHTML =
+      '<a class="voltar" href="' + (O ? 'usuario.html?u=' + O.slug : 'perfil.html') + '">← Voltar ao perfil' + (O ? ' de ' + O.curto : '') + '</a>' +
+      '<header class="arquivo-topo topo-com-filtro"><h1>' + (O ? 'Avaliações de ' + O.curto : 'Minhas avaliações') + '</h1>' +
+        '<div class="ordenar"><button type="button" class="ordenar-btn" aria-haspopup="listbox" aria-expanded="false">' +
+          '<span class="rot-pre">Ordenar:</span> <span data-rot>' + rot + '</span>' + SETA + '</button>' +
+          '<ul class="ordenar-menu" role="listbox" hidden>' + ORDENS.map(function (o) {
+            return '<li role="option" tabindex="-1" data-ordem="' + o[0] + '" aria-selected="' + (o[0] === ordem) + '">' + o[1] + '</li>';
+          }).join("") + '</ul></div>' +
+      '</header>' +
+      '<div class="aval-grid" id="feed"></div>' +
+      '<div class="ver-mais-area" id="mais"></div>';
+    montarLista();
+
+    var caixa = raiz.querySelector(".ordenar"), btn = caixa.querySelector(".ordenar-btn"), menu = caixa.querySelector(".ordenar-menu");
+    function abrir(sim) { menu.hidden = !sim; btn.setAttribute("aria-expanded", sim); caixa.classList.toggle("aberto", sim); if (sim) menu.querySelector('[aria-selected="true"]').focus(); }
+    btn.addEventListener("click", function () { abrir(menu.hidden); });
+    menu.addEventListener("click", function (e) {
+      var li = e.target.closest("[data-ordem]"); if (!li) return;
+      ordem = li.getAttribute("data-ordem");
+      Array.prototype.forEach.call(menu.children, function (x) { x.setAttribute("aria-selected", x === li); });
+      caixa.querySelector("[data-rot]").textContent = li.textContent;
+      abrir(false); btn.focus(); montarLista();
+    });
+    menu.addEventListener("keydown", function (e) {
+      var itens = Array.prototype.slice.call(menu.children), i = itens.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") { e.preventDefault(); itens[Math.min(itens.length - 1, i + 1)].focus(); }
+      if (e.key === "ArrowUp") { e.preventDefault(); itens[Math.max(0, i - 1)].focus(); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.activeElement.click(); }
+      if (e.key === "Escape") { abrir(false); btn.focus(); }
+    });
+    document.addEventListener("click", function (e) { if (!caixa.contains(e.target)) abrir(false); });
+  }
+  render();
+  document.addEventListener("veno:login", render);
+  document.addEventListener("veno:logout", render);
+})();
+</script>
+</body>
+</html>
